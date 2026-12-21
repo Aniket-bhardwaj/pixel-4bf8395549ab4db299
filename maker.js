@@ -1,0 +1,157 @@
+function editor(){
+ const template=document.documentElement.cloneNode(true);
+ template.querySelector('#sky').replaceChildren();
+ template.querySelector('#editor').remove();
+ template.querySelector('#make').remove();
+ template.querySelector('#maker').remove();
+ const video=document.createElement('video');
+ video.muted=true;
+ video.playsInline=true;
+ video.preload='auto';
+ const small=document.createElement('canvas');
+ const scan=small.getContext('2d',{willReadFrequently:true});
+ const preview=$('sample').getContext('2d');
+ let turns=0,url='',busy=false,cancel=false;
+ document.body.classList.add('editing');
+ $('editor').hidden=false;
+ $('mini').getContext('2d').drawImage($('cat'),0,0);
+ const status=text=>$('status').textContent=text;
+ function readFrame(){
+  const w=small.width,h=small.height;
+  scan.imageSmoothingQuality="high";
+  scan.setTransform(1,0,0,1,w/2,h/2);
+  scan.rotate(turns*Math.PI/2);
+  const a=turns%2?h:w,b=turns%2?w:h;
+  scan.drawImage(video,-a/2,-b/2,a,b);
+  const pixels=scan.getImageData(0,0,w,h).data;
+  const levels=new Uint8Array(w*h);
+  for(let i=0;i<levels.length;i++){
+   const j=4*i;
+   levels[i]=(pixels[j]*54+pixels[j+1]*183+pixels[j+2]*19)>>10;
+  }
+  return levels;
+ }
+ function showSample(){
+  const ratio=turns%2?video.videoHeight/video.videoWidth:video.videoWidth/video.videoHeight;
+  small.width=Math.max(1,Math.round(192*Math.min(1,ratio)));
+  small.height=Math.max(1,Math.round(96/Math.max(1,ratio)));
+  $('sample').width=small.width*10;
+  $('sample').height=small.height*20;
+  draw(0,readFrame(),small.width,small.height,preview);
+  $('choose').hidden=true;
+  $('sample').hidden=false;
+  $('generate').disabled=false;
+  $('rotate').hidden=false;
+  status('Choose another clip by tapping the preview.');
+ }
+ $('rotate').onclick=()=>{turns=(turns+1)%4;showSample()};
+ $('file').onchange=()=>{
+  const file=$('file').files[0];
+  if(!file)return;
+  $('file').value='';
+  $('filename').textContent=file.name;
+  $('generate').disabled=true;
+  $('rotate').hidden=true;
+  $('choose').hidden=false;
+  $('sample').hidden=true;
+  status('Reading clip…');
+  turns=0;
+  if(url)URL.revokeObjectURL(url);
+  url=URL.createObjectURL(file);
+  video.onerror=()=>{if(!busy)status('This clip could not be read. Try an H.264 MP4.')};
+  video.onloadeddata=()=>{
+   if(!video.videoWidth||!Number.isFinite(video.duration)||video.duration<=0)
+    return status('Choose a video with a known length.');
+   if(video.duration>60.01)return status('Choose a clip up to 60 seconds long.');
+   showSample();
+  };
+  video.src=url;
+ };
+ function seek(t){
+  if(Math.abs(video.currentTime-t)<.0001&&!video.seeking)return Promise.resolve();
+  return new Promise((resolve,reject)=>{
+   const timeout=setTimeout(fail,10000);
+   function stop(){clearTimeout(timeout);video.onseeked=video.onerror=null}
+   function fail(){stop();reject(Error('Could not read a frame'))}
+   video.onseeked=()=>{stop();resolve()};
+   video.onerror=fail;
+   video.currentTime=t;
+  });
+ }
+ function message(id,heading){
+  const line=$(id).value.trim().replace(/\n{3,}/g,'\n\n');
+  return line?[heading,line]:null;
+ }
+ $('generate').onclick=async()=>{
+  if(busy){cancel=true;return}
+  busy=true;cancel=false;
+  const fields=['file','before','after','rotate'];
+  fields.forEach(id=>$(id).disabled=true);
+  $('generate').textContent='Cancel';
+  const cols=small.width, rows=small.height, fps=20;
+  const count=Math.max(1,Math.round(video.duration*fps));
+  const frames=new Uint8Array(count*cols*rows);
+  const settings={cols,rows,fps,before:message('before','A little note'),after:message('after','Just for you')};
+  try{
+   for(let n=0;n<count;n++){
+    if(cancel){status('Conversion cancelled.');return}
+    await seek(n/fps);
+    frames.set(readFrame(),n*cols*rows);
+    if(n%4===0){
+     status('Drawing characters… '+Math.round(100*n/count)+'%');
+     draw(n,frames,cols,rows,preview);
+    }
+   }
+   if(cancel)return;
+   status('Ready to play.');
+   $('editor').hidden=true;
+   window.scrollTo(0,0);
+   document.body.classList.remove('editing');
+   $('make').textContent='Edit gift';
+   $('make').onclick=e=>{
+    e.preventDefault();
+    stopPlayer();
+    $('controls').style.display='none';
+    $('film').style.opacity=0;
+    document.querySelector('main').classList.remove('playing');
+    document.body.classList.add('editing');
+    $('editor').hidden=false;
+    $('export').onclick=null;
+    $('make').onclick=null;
+    showSample();
+   };
+   $('export').hidden=false;
+   $('export').onclick=()=>saveGift(template,settings,frames);
+   playNote(settings,frames);
+  }catch(err){
+   console.error(err);
+   status('Could not convert this clip. Try a shorter H.264 MP4.');
+  }finally{
+   busy=false;
+   fields.forEach(id=>$(id).disabled=false);
+   $('generate').textContent='Play my ASCII gift →';
+  }
+ };
+}
+
+// Only sampled brightness levels and notes go into the standalone player.
+function saveGift(template,settings,frames){
+ const html=template.cloneNode(true);
+ const payload=document.createElement('script');
+ payload.type='application/octet-stream';
+ payload.id='payload';
+ const header=new TextEncoder().encode(JSON.stringify(settings)+'\n');
+ const bytes=new Uint8Array(header.length+frames.length);
+ bytes.set(header);bytes.set(frames,header.length);
+ const parts=[];
+ for(let i=0;i<bytes.length;i+=24576)
+  parts.push(btoa(String.fromCharCode(...bytes.subarray(i,i+24576))));
+ payload.textContent=parts.join('');
+ html.querySelector('main').after(payload);
+ const blob=new Blob(['<!doctype html>\n',html.outerHTML],{type:'text/html;charset=utf-8'});
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(blob);
+ link.download='ascii-gift.html';
+ link.click();
+ setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+}
