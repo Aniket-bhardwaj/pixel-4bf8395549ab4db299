@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>A little bit of code</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 110%,#332650,transparent 65%),#0e0d20;color:#fff1da;font-family:Consolas,monospace;overflow:hidden}
+main{height:100vh;height:100dvh;display:grid;place-items:center;position:relative;isolation:isolate}
+#sky{position:absolute;inset:0;z-index:-2;overflow:hidden}
+i{position:absolute;font-style:normal;color:#dcc8ff;animation:glow 3s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.2}to{opacity:.95}}
+header,footer{position:absolute;left:4vw;right:4vw;display:flex;align-items:center;gap:16px;font-size:12px;letter-spacing:2px;color:#cabee6}
+header{top:5%;justify-content:space-between}
+footer{bottom:4%;letter-spacing:1px}
+#track{flex:1;height:2px;background:#494060}
+#bar{background:#f6bc96;width:0;height:100%}
+button{background:none;color:#ffcfac;border:0;cursor:pointer;font:inherit;min-height:44px;padding:0 4px}
+#note{text-align:center;width:96%;transition:opacity .45s}
+#cat{width:clamp(96px,11vw,150px);image-rendering:pixelated;animation:bob 3s ease-in-out infinite;margin-bottom:2vh}
+@keyframes bob{50%{transform:translateY(-6px)}}
+h1{font:italic 500 clamp(32px,6vw,90px)/1.1 Georgia,serif;letter-spacing:-.045em;margin:0 0 3vh;text-wrap:balance}
+p{font:clamp(15px,1.55vw,24px)/1.65 Consolas,monospace;color:#d6caec;white-space:pre-line;min-height:3.4em;margin:auto;max-width:94%}
+.typing:after{content:"";display:inline-block;width:.55em;height:1em;background:#ffbf96;vertical-align:middle;animation:glow .45s infinite alternate}
+#film{position:absolute;width:100%;height:auto;max-height:100%;object-fit:contain;pointer-events:none;opacity:0;background:#0e0d20}
+@media(max-height:520px){#cat{width:64px}h1{font-size:34px}header{top:3%}footer{bottom:0}}
+@media(max-width:600px){header,footer{font-size:10px}p{min-height:6em;white-space:normal}h1{font-size:10vw}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<main>
+<div id="sky"></div>
+<header><span>✦ &nbsp; A LITTLE BIT OF CODE</span><span id="page"></span></header>
+<section id="note" aria-live="polite">
+<canvas id="cat" width="25" height="19" aria-hidden="true"></canvas>
+<h1 id="title">A little note</h1>
+<p id="text">Open the full link to read it.</p>
+</section>
+<canvas id="film" width="1920" height="1080" aria-label="A portrait in moving ASCII characters"></canvas>
+<footer hidden id="controls" style="display:none"><button id="toggle">Ⅱ Pause</button><div id="track"><div id="bar"></div></div><button id="replay">↻ Replay</button></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+for(let n=0;n<110;n++){
+ const star=document.createElement('i');
+ star.textContent=n%10?'·':'✦';
+ star.style.cssText='left:'+Math.random()*99+'%;top:'+Math.random()*98+'%;font-size:'+(8+Math.random()*14)+'px;animation-delay:-'+Math.random()*4+'s';
+ $('sky').append(star);
+}
+const cat=$('cat').getContext('2d');
+const art=[
+'    ww         ww     y',
+'    wpw       wpw    yyy',
+'    wppwwwwwwwppw     y',
+'   wwwwwwwwwwwwwww',
+'   wwwwwwwwwwwwwww',
+'  wwwwbbwwwwwbbwwww',
+'  wwwwbbwwwwwbbwwww',
+'  wwppwwwbwbwwwppww',
+'   wwwwwwwbwwwwwww   ww',
+'    wwwwwwwwwwwww   wppw',
+'   wlllllllllllllw  wppw',
+'  wwldddddddddddlww  ww',
+'  wwldddddydddddlww   ww',
+'  wwlddddyyyddddlww   ww',
+'  wwldddddydddddlww  ww',
+'   wldddddddddddlwwwww',
+'  lllllllllllllllllll',
+'  ddddddddddddddddddd'];
+art.forEach((line,y)=>[...line].forEach((c,x)=>{
+ if(c===' ')return;
+ cat.fillStyle=({w:'#fff0d9',p:'#ffb196',b:'#28213a',l:'#d2baff',d:'#8270bb',y:'#ffdb90'})[c];
+ cat.fillRect(x,y,1,1);
+}));
+const ctx=$('film').getContext('2d');
+const atlas=document.createElement('canvas');
+atlas.width=640;atlas.height=20;
+const brush=atlas.getContext('2d');
+brush.font='bold 17px Consolas,monospace';
+brush.textAlign='center';
+for(let i=0;i<64;i++){
+ const t=Math.max(0,Math.min(1,(i-4)/54));
+ brush.fillStyle='rgb('+[75+180*Math.min(1,t*1.45),53+188*t,121+118*t]+')';
+ brush.fillText('  ..:::---+++xxxoooOOO888MMM@@@'[Math.floor(t*30)],i*10+5,16);
+}
+function draw(n,frames){
+ ctx.clearRect(0,0,1920,1080);
+ for(let y=0;y<54;y++)for(let x=0;x<192;x++){
+  const level=frames[n*10368+y*192+x];
+  ctx.drawImage(atlas,10*level,0,10,20,x*10,y*20,10,20);
+ }
+}
+async function openNote(){
+ if(!location.hash)return;
+ $('text').textContent='Opening…';
+ const raw=atob(location.hash.slice(1).replace(/-/g,'+').replace(/_/g,'/'));
+ const key=await crypto.subtle.importKey('raw',Uint8Array.from(raw,c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
+ const bytes=new Uint8Array(await (await fetch('note.bin')).arrayBuffer());
+ const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12));
+ const stream=new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'));
+ const data=new Uint8Array(await new Response(stream).arrayBuffer());
+ const split=data.indexOf(10);
+ const {before,after}=JSON.parse(new TextDecoder().decode(data.slice(0,split)));
+ const frames=data.subarray(split+1);
+ const intro=before[1].length*38+2650, end=intro+12000, total=end+after[1].length*38+850;
+ let elapsed=0,last=performance.now(),paused=false,previous=-1,phase=-1;
+ $('controls').style.display='flex';
+ function render(){
+  const stage=elapsed<intro?0:elapsed<end?1:2;
+  if(stage!==phase){
+   phase=stage;
+   $('page').textContent='0'+(stage+1)+' / 03';
+   $('note').style.opacity=stage===1?0:1;
+   $('film').style.opacity=0;
+   $('title').textContent=(stage?after:before)[0];
+   $('text').textContent='';
+  }
+  if(stage===1){
+   const time=elapsed-intro,n=Math.floor(time/50);
+   if(n!==previous){draw(n,frames);previous=n}
+   $('film').style.opacity=Math.min(1,time/500,(12000-time)/500);
+  }else{
+   const line=(stage?after:before)[1];
+   const length=Math.max(0,Math.floor((elapsed-(stage?end:0)-800)/38));
+   if($('text').textContent!==line.slice(0,length))$('text').textContent=line.slice(0,length);
+   $('text').classList.toggle('typing',length<line.length);
+   if(!stage&&elapsed>intro-500)$('note').style.opacity=0;
+  }
+  $('bar').style.width=100*elapsed/total+'%';
+  $('toggle').style.visibility=elapsed>=total?'hidden':'visible';
+ }
+ function loop(now){
+  if(!paused&&!document.hidden&&elapsed<total){
+   elapsed=Math.min(total,elapsed+Math.max(0,now-last));
+   render();
+  }
+  last=now;
+  requestAnimationFrame(loop);
+ }
+ document.addEventListener('visibilitychange',()=>last=performance.now());
+ $('toggle').onclick=()=>{paused=!paused;$('toggle').textContent=paused?'▷ Play':'Ⅱ Pause'};
+ $('replay').onclick=()=>{elapsed=0;phase=-1;last=performance.now();if(paused)$('toggle').click();render()};
+ render();requestAnimationFrame(loop);
+}
+openNote().catch(()=>{$('text').textContent='Couldn’t open this note. Check the full link and try again.'});
+</script>
+</html>
