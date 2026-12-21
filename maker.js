@@ -96,13 +96,14 @@ function editor(){
  $('generate').onclick=async()=>{
   if(busy){cancel=true;return}
   busy=true;cancel=false;
-  const fields=['file','greeting','before','after','rotate'];
+  const fields=['file','greeting','before','after','sender','rotate'];
   fields.forEach(id=>$(id).disabled=true);
   $('generate').textContent='Cancel';
   const cols=small.width, rows=small.height, fps=20;
   const count=Math.max(1,Math.round(video.duration*fps));
   const frames=new Uint8Array(count*cols*rows);
-  const settings={greeting:$('greeting').value.trim(),color:ink,cols,rows,fps,before:message('before','A little note'),after:message('after','Just for you')};
+  const sender=$('sender').value.trim();
+  const settings={signature:sender?'— '+sender:'',greeting:$('greeting').value.trim(),color:ink,cols,rows,fps,before:message('before','A little note'),after:message('after','Just for you')};
   try{
    for(let n=0;n<count;n++){
     if(cancel){status('Conversion cancelled.');return}

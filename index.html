@@ -48,7 +48,7 @@ h2{font-size:clamp(40px,5vw,72px);color:#8d3955;overflow-wrap:anywhere}
 #surface{position:relative;cursor:ew-resize;touch-action:pan-y;margin:21px calc(clamp(18px,3vw,44px) * -1);background:#1c1224;display:grid;place-items:center}
 #film,#sample{display:block;width:100%;height:auto;object-fit:contain;max-height:63vh}
 #film.wide{max-height:none}
-#signature{font:normal 35px Jersey,monospace;color:var(--rose)}
+#signature{max-width:100%;overflow-wrap:anywhere;font:normal 35px Jersey,monospace;color:var(--rose)}
 #hint{font:14px 'Courier New',monospace;text-align:right;color:#674959}
 #foot,.row,.tools,nav,.inks{display:flex;align-items:center;justify-content:space-between;gap:13px;flex-wrap:wrap}
 #shell{width:100%;padding-top:28px}
@@ -134,6 +134,7 @@ input[type=text],textarea{display:block;width:100%;font:16px/1.3 'Trebuchet MS',
 <label class="field">On the envelope<input type="text" id="greeting" maxlength="38" placeholder="For my best friend"></label>
 <label class="field">Above the drawing <small>(optional)</small><textarea rows="2" id="before" maxlength="180"></textarea></label>
 <label class="field">Below the drawing <small>(optional)</small><textarea rows="2" id="after" maxlength="180"></textarea></label>
+<label class="field">From <small>(optional)</small><input type="text" id="sender" maxlength="48" placeholder="Your name" dir="auto" autocomplete="off"></label>
 <button class="primary btn" id="generate">Preview letter</button>
 </div>
 </div>
@@ -472,7 +473,7 @@ function playNote({before,after,cols=192,rows=54,greeting,color=0,fps=20,recipie
  cover();
 }
 </script>
-<script id="maker" src="maker.js?v=cat2"></script>
+<script id="maker" src="maker.js?v=sender1"></script>
 <script>
 openNote().catch(err=>{
  console.error(err);
