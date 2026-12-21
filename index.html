@@ -1,146 +1,179 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
-<title>A little bit of code</title>
+<title>Typeprint — ASCII postcards</title>
 <style>
+:root{--ink:#203eb1;--paper:#f8f5eb;--black:#23241f;--rule:#bbb9ab}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 50% 110%,#332650,transparent 65%),#0e0d20;color:#fff1da;font-family:Consolas,monospace;overflow:hidden}
-main{height:100vh;height:100dvh;display:grid;place-items:center;position:relative;isolation:isolate}
-#sky{position:absolute;inset:0;z-index:-2;overflow:hidden}
-i{position:absolute;font-style:normal;color:#dcc8ff;animation:glow 3s ease-in-out infinite alternate}
-@keyframes glow{from{opacity:.2}to{opacity:.95}}
-header,footer{position:absolute;left:4vw;right:4vw;display:flex;align-items:center;gap:16px;font-size:12px;letter-spacing:2px;color:#cabee6}
-header{top:5%;justify-content:space-between}
-footer{bottom:4%;letter-spacing:1px}
-#track{flex:1;height:2px;background:#494060}
-#bar{background:#f6bc96;width:0;height:100%}
-button{background:none;color:#ffcfac;border:0;cursor:pointer;font:inherit;min-height:44px;padding:0 4px}
-#note{text-align:center;width:96%;transition:opacity .45s}
-#cat{width:clamp(96px,11vw,150px);image-rendering:pixelated;animation:bob 3s ease-in-out infinite;margin-bottom:2vh}
-@keyframes bob{50%{transform:translateY(-6px)}}
-h1{font:italic 500 clamp(32px,6vw,90px)/1.1 Georgia,serif;letter-spacing:-.045em;margin:0 0 3vh;text-wrap:balance}
-p{font:clamp(15px,1.55vw,24px)/1.65 Consolas,monospace;color:#d6caec;white-space:pre-line;min-height:3.4em;margin:auto;max-width:94%}
-.typing:after{content:"";display:inline-block;width:.55em;height:1em;background:#ffbf96;vertical-align:middle;animation:glow .45s infinite alternate}
-#film{position:absolute;width:100%;height:auto;max-height:100%;object-fit:contain;pointer-events:none;opacity:0;background:#0e0d20}
-@media(max-height:520px){#cat{width:64px}h1{font-size:34px}header{top:3%}footer{bottom:0}}
-@media(max-width:600px){header,footer{font-size:10px}p{min-height:6em;white-space:normal}h1{font-size:10vw}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}
-header,footer{z-index:2}
-main.playing header{opacity:1;top:0;padding:0 4vw;left:0;right:0;height:42px;background:linear-gradient(#0e0d20cc,transparent);text-shadow:0 1px 3px #000}
-main.playing footer{bottom:0;left:0;right:0;padding:18px 4vw 1vh;background:linear-gradient(transparent,#0e0d20 85%)}
-@media(max-aspect-ratio: 4/3){main.playing header{top:3%;background:none}main.playing footer{bottom:4%;background:none;padding:0 4vw}}
-
-#note{overflow-wrap:anywhere;max-height:76dvh;overflow:auto;scrollbar-width:thin}
-#film,#sample{image-rendering:auto}
-#sky{pointer-events:none;mask-image:radial-gradient(ellipse,#0002 18%,#000 75%)}
-#make{color:#ffcfac;text-decoration:none;letter-spacing:0;white-space:nowrap}
-#make:hover{text-decoration:underline}
-#editor{width:min(90vw,610px);margin:auto;padding:36px 0;position:relative}
-.editing{overflow:auto}
-.editing main{height:auto;min-height:100dvh}
-.editing header,.editing #note,.editing #film{display:none}
-#editor h1{font-size:clamp(38px,6vw,64px);margin:0 0 12px}
-#editor .lead{color:#d6caec;font:15px/1.55 Consolas,monospace;margin-bottom:24px}
-.brand{display:flex;align-items:center;justify-content:space-between;color:#ffd4ac;font:12px Consolas,monospace;letter-spacing:2px;margin-bottom:12px}
-.brand canvas{width:70px;image-rendering:pixelated}
-#pick{display:grid;place-items:center;gap:10px;cursor:pointer;border:1px dashed #aa92d5;border-radius:15px;background:#211d38;min-height:145px;color:#ffcfac;position:relative;overflow:hidden;text-align:center}
-#pick:hover,#pick:focus-within{border-color:#ffcfac;background:#302743}
-#pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-#sample{max-width:100%;max-height:28vh}
-#filename{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
-.row{display:flex;align-items:center;gap:12px;font:14px/1.45 Consolas,monospace;color:#dacbea}
-.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:15px 0 18px}
-label{font-size:14px;color:#ffeadc}
-textarea{display:block;width:100%;resize:vertical;min-height:86px;margin-top:8px;background:#1b182d;color:#fff1da;border:1px solid #665781;border-radius:10px;padding:12px;font:15px/1.4 Consolas,monospace}
-textarea::placeholder{color:#b7abc9}
-#generate{background:#ffcfac;color:#1b182d;border-radius:10px;width:100%;font-weight:bold;font-size:16px;min-height:50px}
-button:disabled{cursor:default;opacity:.52}
-#status{margin:13px 0;color:#dbc7ee;text-align:center;font:14px/1.5 Consolas,monospace}
-#export{color:#ffcfac;letter-spacing:0}
 [hidden]{display:none!important}
-@media(max-width:540px){.fields{grid-template-columns:1fr}#editor{padding:16px 0}textarea{min-height:65px;font-size:16px}footer{gap:8px}#editor .lead{font-size:13px}#page{display:none}}
-@media(max-height:560px){#note p{font-size:13px;min-height:0}#note h1{font-size:26px;margin-bottom:6px}#cat{width:40px}}
+body{margin:0;background:var(--paper);color:var(--black);font:16px/1.45 Arial,sans-serif}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.052;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 150 150' width='150' height='150' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.87' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' opacity='1' d='M0 0H150V150H0z'/%3E%3C/svg%3E")}
+main{width:min(92%,1580px);margin:auto;padding:0 0 42px}
+header,.row,.tools,nav,.inks,.mark{display:flex;align-items:center;gap:16px}
+header,.tools,.row{justify-content:space-between}
+header{min-height:82px;border-bottom:1.5px solid;margin-bottom:clamp(28px,4vw,72px)}
+.mark{font:bold 33px/.95 Georgia,serif;letter-spacing:-2px;gap:9px}
+.mark svg{width:32px;color:var(--ink)}
+small,.micro,.tools,.foot,#status,.eyebrow{font:12px/1.5 'Courier New',monospace}
+.eyebrow,.micro{text-transform:uppercase;letter-spacing:1.3px}
+button,a,label{cursor:pointer}
+a,button{color:inherit;background:none;border:0;font:600 15px Arial,sans-serif;text-decoration:none;padding:10px 0}
+a:hover,button:hover{color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+h1,h2,p,figure{margin:0}
+h1,h2{font:normal clamp(68px,8.9vw,160px)/.98 'Times New Roman',serif;letter-spacing:-.065em}
+em{color:var(--ink);font-weight:400}
+#top{display:grid;grid-template-columns:1fr minmax(220px,30%);align-items:end;gap:28px;margin-bottom:3vw}
+#intro{max-width:345px;line-height:1.45;font-size:clamp(16px,1.35vw,23px);padding-bottom:.45em;white-space:pre-line}
+#title{overflow-wrap:anywhere}
+#title.long{font-size:clamp(46px,6vw,108px)}
+#surface{position:relative;display:grid;place-items:center;touch-action:pan-y;cursor:ew-resize}
+#film.wide{max-height:none}
+canvas{display:block;width:100%;max-height:76vh;object-fit:contain}
+#surface:before,#surface:after,.proof:before,.proof:after{position:absolute;content:'+';font:18px monospace;color:var(--ink);line-height:1}
+#surface:before,.proof:before{left:-13px;top:-12px}
+#surface:after,.proof:after{right:-13px;bottom:-12px}
+.tools{padding:17px 0 16px;border-bottom:1px solid var(--rule);flex-wrap:wrap}
+.inks{gap:13px}
+.inks button{background:var(--color);border-radius:50%;width:19px;height:19px;padding:0;border:0}
+.inks [aria-pressed=true]{outline:1px solid;outline-offset:3px}
+#closing{display:flex;align-items:center;gap:28px;margin:clamp(32px,5vw,80px) auto;max-width:820px}
+#closing p{font:italic clamp(28px,3vw,48px)/1.1 Georgia,serif;letter-spacing:-.045em;white-space:pre-line;overflow-wrap:anywhere}
+#closing svg{width:96px;flex:none;color:var(--ink);transform:rotate(-12deg)}
+#editor{display:grid;grid-template-columns:minmax(290px,.78fr) 1.5fr;gap:6vw;align-items:start}
+h2{font-size:clamp(62px,6.3vw,110px);margin:0 0 24px}
+.description{max-width:380px;font-size:17px;margin-bottom:24px}
+#pick,.primary{padding:16px 19px;display:flex;justify-content:space-between;align-items:center;color:var(--paper);background:var(--ink);font:600 16px Arial,sans-serif;width:100%;position:relative;gap:10px}
+#pick:hover,.primary:hover{filter:brightness(.88)}
+#pick:focus-within{outline:2px solid;outline-offset:3px}
+#file{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#filename{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#status{margin:10px 0 20px;min-height:1.5em}
+.field{display:block;margin-bottom:14px;font-size:14px;font-weight:bold}
+.field small{font-weight:normal;color:#646458}
+textarea,input[type=text]{width:100%;display:block;background:transparent;border:0;border-bottom:1px solid var(--rule);border-radius:0;font:16px/1.35 Arial,sans-serif;resize:vertical;padding:8px 0;color:inherit}
+textarea:focus,input:focus{outline-color:var(--ink)}
+.proof{position:relative;margin-top:8px}
+#sample{max-height:60vh}
+#example{margin-top:26px}
+#example b{font:italic 32px Georgia;letter-spacing:-1px}
+#rotate{font-size:14px}
+#export{padding:12px 16px;background:var(--ink);color:var(--paper)}
+.foot{display:flex;justify-content:space-between;margin-top:50px;padding-top:12px;border-top:1px solid var(--rule);color:#5a594f}
+#problem{padding:30px 0}
+@media(max-width:800px){
+main{width:90%}header{min-height:67px;gap:10px}.mark{font-size:26px;gap:4px}.mark svg{width:25px}
+#editor{display:flex;flex-direction:column;gap:25px}#editor>*{width:100%}
+#top{display:block;margin:0 0 26px}#intro{margin-top:16px;max-width:95%;padding:0}
+h1{font-size:12.5vw}h2{font-size:15vw;margin-bottom:15px}h2 br{display:none}
+.tools{font-size:11px;gap:14px;padding:15px 0}.inks{gap:11px}.inks button{width:16px;height:16px}
+#closing{gap:16px}#closing svg{width:56px}#closing p{font-size:25px}
+#sample{max-height:38vh}nav{gap:12px}a,button,#export{font-size:13px}#export{padding:10px}
+.description{font-size:16px;margin-bottom:16px}#status{margin-bottom:8px}.foot{font-size:11px}
+#editor:has(#fields:not([hidden])) .preview{order:-1}
+#editor:has(#fields:not([hidden])) h2,#editor:has(#fields:not([hidden])) .description{display:none}
+#example{margin-top:12px}
+}
 </style>
 <main>
-<div id="sky" aria-hidden="true"></div>
-<header><span>✦ &nbsp; A LITTLE BIT OF CODE</span><span id="page"></span><a id="make" href="./" target="_blank" rel="noopener noreferrer">Make your own ↗</a></header>
+<header>
+<div class="mark"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="4.5"><path d="M18 0v36M0 18h36M5 5l26 26M5 31L31 5"/><circle cx="18" cy="18" r="4" fill="var(--paper)" stroke="none"/></svg>Typeprint</div>
+<nav><a id="make" href="./">Make your own ↗</a><button hidden id="export">Save HTML ↓</button></nav>
+</header>
+<p id="problem" hidden></p>
 <section id="editor" hidden>
-<div class="brand">✦ &nbsp; A LITTLE BIT OF CODE <canvas id="mini" width="25" height="19"></canvas></div>
-<h1>Make an ASCII gift</h1>
-<div class="lead">Turn a clip into moving characters. Your video stays on this device.</div>
-<label id="pick"><span id="choose">＋ &nbsp; Choose a video<br><small>Up to 60 seconds · Silent playback</small></span>
-<canvas id="sample" hidden></canvas>
-<input type="file" accept="video/*" id="file" aria-label="Choose a video"></label>
-<div class="row"><span id="filename"></span><button hidden id="rotate">↻ Rotate 90°</button></div>
-<div class="fields">
-<label>Opening note (optional)<textarea id="before" maxlength="130" rows="3" placeholder="Hey, you!"></textarea></label>
-<label>Closing note (optional)<textarea id="after" maxlength="130" rows="3" placeholder="Thanks for being you :)"></textarea></label>
+<div>
+<h2>Send a <br><em>typeprint.</em></h2>
+<p class="description">Turn a video into an interactive ASCII postcard. Add a few words, then send it as a tiny website.</p>
+<label id="pick"><span id="filename">Choose a video</span><span>↑</span><input type="file" accept="video/*" id="file" aria-label="Choose a video"></label>
+<div id="status" role="status">Up to 60 seconds. Your clip stays on this device.</div>
+<div id="fields" hidden>
+<label class="field">Greeting <small>optional</small><input type="text" id="greeting" maxlength="38" placeholder="Hey, you!"></label>
+<label class="field">Above the print <small>optional</small><textarea rows="2" id="before" maxlength="130" placeholder="Saw this and thought of you."></textarea></label>
+<label class="field">Below the print <small>optional</small><textarea rows="2" id="after" maxlength="130" placeholder="Write a little sign-off…"></textarea></label>
+<button class="primary" id="generate">Create postcard <span>→</span></button>
 </div>
-<button id="generate" disabled>Play my ASCII gift →</button>
-<div id="status" role="status">Download your gift as an HTML file after creating it.</div>
+</div>
+<div class="preview">
+<div class="proof"><canvas id="sample" width="1920" height="1320" aria-label="ASCII print preview"></canvas></div>
+<div class="tools"><span id="caption">01 / Sample print</span><button hidden id="rotate">↻ Rotate</button><div id="palette"></div></div>
+<div class="row" id="example"><b>Lake at dusk</b><small>192 × 66 characters</small></div>
+</div>
 </section>
-<section id="note" aria-live="polite">
-<canvas id="cat" width="25" height="19" aria-hidden="true"></canvas>
-<h1 id="title">A little note</h1>
-<p id="text">Open the full link to read it.</p>
+<section id="postcard" hidden>
+<div id="top"><h1 id="title"></h1><p id="intro"></p></div>
+<div id="surface" role="slider" tabindex="0" aria-label="Move through the print" aria-valuemin="0">
+<canvas id="film" aria-label="Interactive ASCII print"></canvas>
+</div>
+<div class="tools"><span>↔ &nbsp;Move or swipe across the print</span><div id="colors"></div></div>
+<div id="closing">
+<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="4"><path d="M78 15C51-6 2 15 6 56s53 50 76 25S97 13 59 8"/><path d="M37 31l-1 12m23-13-1 13M24 54q21 41 52 0m-57 3 9-6m43-1 10 6"/></svg>
+<p id="outro"></p>
+</div>
 </section>
-<canvas id="film" width="1920" height="1080" aria-label="A portrait in moving ASCII characters"></canvas>
-<footer id="controls" style="display:none"><button id="toggle">Ⅱ Pause</button><div id="track"><div id="bar"></div></div><button hidden id="export">↓ Save HTML</button><button id="replay">↻ Replay</button></footer>
+<div class="foot"><span>Typeprint &nbsp; / &nbsp; ASCII postcards</span><span id="count"></span></div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
-for(let n=0;n<110;n++){
- const star=document.createElement('i');
- star.textContent=n%10?'·':'✦';
- star.style.cssText='left:'+Math.random()*99+'%;top:'+Math.random()*98+'%;font-size:'+(8+Math.random()*14)+'px;animation-delay:-'+Math.random()*4+'s';
- $('sky').append(star);
-}
-const cat=$('cat').getContext('2d');
-const art=[
-'    ww         ww     y',
-'    wpw       wpw    yyy',
-'    wppwwwwwwwppw     y',
-'   wwwwwwwwwwwwwww',
-'   wwwwwwwwwwwwwww',
-'  wwwwbbwwwwwbbwwww',
-'  wwwwbbwwwwwbbwwww',
-'  wwppwwwbwbwwwppww',
-'   wwwwwwwbwwwwwww   ww',
-'    wwwwwwwwwwwww   wppw',
-'   wlllllllllllllw  wppw',
-'  wwldddddddddddlww  ww',
-'  wwldddddydddddlww   ww',
-'  wwlddddyyyddddlww   ww',
-'  wwldddddydddddlww  ww',
-'   wldddddddddddlwwwww',
-'  lllllllllllllllllll',
-'  ddddddddddddddddddd'];
-art.forEach((line,y)=>[...line].forEach((c,x)=>{
- if(c===' ')return;
- cat.fillStyle=({w:'#fff0d9',p:'#ffb196',b:'#28213a',l:'#d2baff',d:'#8270bb',y:'#ffdb90'})[c];
- cat.fillRect(x,y,1,1);
-}));
-const ctx=$('film').getContext('2d');
+const inks=['#203eb1','#bd3922','#166248','#24221f'];
+const names=['Ultramarine','Vermilion','Pine','Black'];
+const palette=document.createElement('div');
+palette.className='inks';
+palette.append('Ink');
+let ink=0,repaint=()=>{};
 const atlas=document.createElement('canvas');
 atlas.width=640;atlas.height=20;
-const brush=atlas.getContext('2d');
-brush.font='bold 17px Consolas,monospace';
-brush.textAlign='center';
-for(let i=0;i<64;i++){
- const t=Math.max(0,Math.min(1,(i-4)/54));
- brush.fillStyle='rgb('+[75+180*Math.min(1,t*1.45),53+188*t,121+118*t]+')';
- brush.fillText('  ..:::---+++xxxoooOOO888MMM@@@'[Math.floor(t*30)],i*10+5,16);
+function setInk(index){
+ ink=index;
+ document.documentElement.style.setProperty('--ink',inks[ink]);
+ [...palette.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===ink));
+ const g=atlas.getContext('2d');
+ g.clearRect(0,0,640,20);
+ g.font='bold 18px Consolas,monospace';
+ g.textAlign='center';
+ g.fillStyle=inks[ink];
+ const ramp='  ..::--=+!itvrcxuoz*XZO8%#@@';
+ for(let i=0;i<64;i++){
+  const t=Math.max(0,Math.min(1,(60-i)/55));
+  g.globalAlpha=.30*t**3;
+  g.fillRect(i*10,0,10,20);
+  g.globalAlpha=.19+.81*t;
+  g.fillText(ramp[Math.floor(t*(ramp.length-1))],i*10+5,16);
+ }
+ repaint();
 }
+inks.forEach((color,i)=>{
+ const b=document.createElement('button');
+ b.style.setProperty('--color',color);
+ b.title=names[i];b.setAttribute('aria-label',names[i]);
+ b.onclick=()=>setInk(i);
+ palette.append(b);
+});
+setInk(0);
+const ctx=$('film').getContext('2d');
+const buffer=document.createElement('canvas');
+const press=buffer.getContext('2d');
 function draw(n,frames,cols,rows,target=ctx){
- target.clearRect(0,0,cols*10,rows*20);
+ const w=cols*10,h=rows*20;
+ if(buffer.width!==w||buffer.height!==h){buffer.width=w;buffer.height=h}
+ press.clearRect(0,0,w,h);
  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
   const level=frames[n*cols*rows+y*cols+x];
-  target.drawImage(atlas,10*level,0,10,20,x*10,y*20,10,20);
+  press.drawImage(atlas,10*level,0,10,20,x*10,y*20,10,20);
  }
+ const scale=Math.min(1,window.innerWidth*.92*devicePixelRatio/w);
+ const width=Math.round(w*scale),height=Math.max(1,Math.round(h*scale));
+ if(target.canvas.width!==width||target.canvas.height!==height){
+  target.canvas.width=width;target.canvas.height=height;
+ }
+ target.clearRect(0,0,width,height);
+ target.imageSmoothingQuality='high';
+ target.drawImage(buffer,0,0,width,height);
 }
+window.addEventListener('resize',()=>repaint());
 async function openNote(){
  if($('payload')){
   const bytes=Uint8Array.from(atob($('payload').textContent),c=>c.charCodeAt(0));
@@ -149,7 +182,8 @@ async function openNote(){
  }
  if(!location.hash)return editor();
 
- $('text').textContent='Opening…';
+ $('problem').hidden=false;
+ $('problem').textContent='Opening postcard…';
  const raw=atob(location.hash.slice(1).replace(/-/g,'+').replace(/_/g,'/'));
  const key=await crypto.subtle.importKey('raw',Uint8Array.from(raw,c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
  const bytes=new Uint8Array(await (await fetch('note.bin')).arrayBuffer());
@@ -159,66 +193,56 @@ async function openNote(){
  const split=data.indexOf(10);
  playNote(JSON.parse(new TextDecoder().decode(data.slice(0,split))),data.subarray(split+1));
 }
-let stopPlayer=()=>{};
-function playNote({before,after,cols=192,rows=54,fps=20},frames){
+function playNote({before,after,cols=192,rows=54,greeting,color=0},frames){
+ $('postcard').hidden=false;
+ $('problem').hidden=true;
+ const heading=greeting??before?.[0]??'';
+ const first=heading.indexOf(' ');
+ $('title').textContent=first>0?heading.slice(0,first+1):'';
+ const em=document.createElement('em');
+ em.textContent=heading.slice(first+1);
+ $('title').append(em);
+ $('title').classList.toggle('long',heading.length>17);
+ $('title').hidden=!heading;
+ $('intro').textContent=before?.[1]||'';
+ $('intro').hidden=!before?.[1];
+ $('top').hidden=!heading&&!before?.[1];
+ $('closing').hidden=!after?.[1];
+ $('outro').textContent=after?.[1]||'';
+ $('count').textContent=cols+' × '+rows+' characters';
+ $('colors').append(palette);
+ $('film').classList.toggle('wide',cols>=rows*2);
  $('film').width=cols*10;
  $('film').height=rows*20;
- const duration=frames.length/(cols*rows)*1000/fps;
- const intro=before?before[1].length*38+2650:0, end=intro+duration;
- const total=end+(after?after[1].length*38+850:0);
- let elapsed=0,last=performance.now(),paused=false,previous=-1,phase=-1;
- $('controls').style.display='flex';
- $('controls').removeAttribute('hidden');
- function render(){
-  const stage=elapsed<intro?0:(elapsed<end||!after?1:2);
-  if(stage!==phase){
-   phase=stage;document.querySelector('main').classList.toggle('playing',stage===1);
-   $('page').textContent=before&&after?'0'+(stage+1)+' / 03':'';
-   $('note').style.opacity=stage===1?0:1;
-   $('film').style.opacity=0;
-   $('title').textContent=stage===1?'':(stage?after:before)[0];
-   $('text').textContent='';
-  }
-  if(stage===1){
-   const time=elapsed-intro,n=Math.min(frames.length/(cols*rows)-1,Math.floor(time*fps/1000));
-   if(n!==previous){draw(n,frames,cols,rows);previous=n}
-   $('film').style.opacity=Math.min(1,before?time/Math.min(500,duration/3):1,after?(duration-time)/Math.min(500,duration/3):1);
-  }else{
-   const line=(stage?after:before)[1];
-   const length=Math.max(0,Math.floor((elapsed-(stage?end:0)-800)/38));
-   if($('text').textContent!==line.slice(0,length))$('text').textContent=line.slice(0,length);
-   $('text').classList.toggle('typing',length<line.length);
-   if(!stage&&elapsed>intro-500)$('note').style.opacity=0;
-  }
-  $('bar').style.width=100*elapsed/total+'%';
-  $('toggle').style.visibility=elapsed>=total?'hidden':'visible';
+ const surface=$('surface'),max=frames.length/(cols*rows)-1;
+ surface.setAttribute('aria-valuemax',max);
+ let n=0;
+ function show(frame){
+  n=Math.min(max,Math.max(0,Math.round(frame)));
+  surface.setAttribute('aria-valuenow',n);
+  draw(n,frames,cols,rows);
  }
- function loop(now){
-  if(!paused&&!document.hidden&&elapsed<total){
-   elapsed=Math.min(total,elapsed+Math.max(0,now-last));
-   render();
-  }
-  last=now;
-  animation=requestAnimationFrame(loop);
+ repaint=()=>show(n);
+ setInk(color);
+ function move(e){
+  const r=$('film').getBoundingClientRect();
+  const w=Math.min(r.width,r.height*cols/(2*rows));
+  const next=Math.round((e.clientX-r.left-(r.width-w)/2)/w*max);
+  if(n!==next)show(next);
  }
- let animation;
- const resetClock=()=>last=performance.now();
- document.addEventListener('visibilitychange',resetClock);
- $('toggle').textContent='Ⅱ Pause';
- stopPlayer=()=>{
-  cancelAnimationFrame(animation);
-  document.removeEventListener('visibilitychange',resetClock);
-  $('toggle').onclick=$('replay').onclick=null;
-  stopPlayer=()=>{};
+ surface.onpointermove=move;
+ surface.onpointerdown=e=>{surface.setPointerCapture(e.pointerId);move(e)};
+ surface.onkeydown=e=>{
+  const pos={ArrowLeft:n-1,ArrowRight:n+1,Home:0,End:max};
+  if(Object.hasOwn(pos,e.key)){e.preventDefault();show(pos[e.key])}
  };
- $('toggle').onclick=()=>{paused=!paused;$('toggle').textContent=paused?'▷ Play':'Ⅱ Pause'};
- $('replay').onclick=()=>{elapsed=0;phase=-1;last=performance.now();if(paused)$('toggle').click();render()};
- render();animation=requestAnimationFrame(loop);
 }
 </script>
 <script id="maker" src="maker.js"></script>
 <script>
-openNote().catch(()=>{$('text').textContent='Couldn’t open this note. Check the full link and try again.'});
+openNote().catch(()=>{
+ $('problem').hidden=false;
+ $('problem').textContent='This postcard could not be opened. Check that you have the complete link.';
+});
 </script>
 </html>
-
