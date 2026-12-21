@@ -1,45 +1,3 @@
-function landscape(){
- const cols=192,rows=66,values=new Uint8Array(cols*rows);
- let seed=111;
- function random(){seed=(seed*16807)%2147483647;return seed/2147483647}
- const sin=Math.sin,abs=Math.abs;
- for(let y=0;y<rows;y++){
-  for(let x=0;x<cols;x++){
-   const noise=random()-.5;
-   const sun=Math.hypot(x-127,(y-21)*2)<17;
-   let v=sun?6:Math.min(63,48+y*.84+noise*11);
-   if(y>10&&y<18&&sin(y*3+x*.045)+sin(.12*x+y)>.92)v=61;
-   const far=33+4*sin(x*.07)+3*sin(x*.19)+noise*2;
-   const peak=12+abs(x-64)*.43+sin(x*.28)+sin(x*.7)*.7+noise;
-   if(y>far)v=41+noise*11;
-   if(y>peak){
-    const ridge=sin((x-64)/(y-9)*19)+sin(x*.73);
-    v=(x>64?35:19)+ridge*5+noise*14;
-    if(y<21+ridge*2+noise*4)v=60;
-   }
-   if(y>38+sin(x*.052)*4+sin(x*.13)+noise*3)v=18+noise*16;
-   if(y>43){
-    const glint=abs(x-127+sin(y)*6)<(y-39)*random();
-    v=glint?62:46+sin(y*18+x*.16)*7+noise*15;
-    if(y>54&&abs(x-64)<(66-y)*4)v-=8;
-   }
-   values[y*cols+x]=Math.max(0,Math.min(63,v));
-  }
- }
- for(let x=0;x<cols;x++){
-  const edge=Math.min(x,cols-x);
-  if(edge>50)continue;
-  const base=62-edge*.27;
-  const height=Math.floor((1-edge/52)*(8+random()*23));
-  for(let y=0;y<height;y++){
-   const width=Math.floor(y*.22*random()+.5);
-   for(let dx=-width;dx<=width;dx++)
-    if(x+dx>=0&&x+dx<cols)values[Math.floor(base-height+y)*cols+x+dx]=random()*12;
-  }
-  for(let y=Math.floor(base);y<rows;y++)values[y*cols+x]=random()*13;
- }
- return values;
-}
 function editor(){
  const template=document.documentElement.cloneNode(true);
  $('make').hidden=true;
@@ -57,9 +15,12 @@ function editor(){
  document.body.classList.add('editing');
  $('editor').hidden=false;
  $('palette').append(palette);
- const lake=landscape();
- repaint=()=>draw(0,lake,192,66,preview);
- repaint();
+ cats();
+ const font=Promise.all([fetch('jersey.woff2').then(r=>r.blob()),fetch('OFL.txt').then(r=>r.text())]).then(async([blob,license])=>{
+  const data=await new Promise(resolve=>{const f=new FileReader();f.onload=()=>resolve(f.result);f.readAsDataURL(blob)});
+  const style=template.querySelector('style');
+  style.textContent=style.textContent.replace('jersey.woff2',data)+'\n/* '+license+' */';
+ });
  const status=text=>$('status').textContent=text;
  function readFrame(){
   const w=small.width,h=small.height;
@@ -86,8 +47,7 @@ function editor(){
   repaint=()=>draw(0,still,small.width,small.height,preview);
   repaint();
   $('fields').hidden=false;
-  $('example').hidden=true;
-  $('caption').textContent='Your print';
+  $('proof').hidden=false;
 
   $('sample').hidden=false;
   $('generate').disabled=false;
@@ -103,6 +63,7 @@ function editor(){
   $('generate').disabled=true;
   $('rotate').hidden=true;
   $('fields').hidden=true;
+  $('proof').hidden=true;
 
   status('Reading clip…');
   turns=0;
@@ -153,6 +114,7 @@ function editor(){
     }
    }
    if(cancel)return;
+   await font;
    status('Ready.');
    $('editor').hidden=true;
    window.scrollTo(0,0);
@@ -161,10 +123,8 @@ function editor(){
    $('make').textContent='← Edit';
    $('make').onclick=e=>{
     e.preventDefault();
-    $('postcard').hidden=true;
-    $('surface').onpointermove=$('surface').onpointerdown=$('surface').onkeydown=null;
+    dispose();
     $('palette').append(palette);
-    $('count').textContent='';
     $('editor').hidden=false;
     $('export').hidden=true;
     $('export').onclick=null;
@@ -183,7 +143,7 @@ function editor(){
   }finally{
    busy=false;
    fields.forEach(id=>$(id).disabled=false);
-   $('generate').textContent='Create postcard →';
+   $('generate').textContent='Preview letter';
   }
  };
 }
@@ -205,7 +165,7 @@ function saveGift(template,settings,frames){
  const blob=new Blob(['<!doctype html>\n',html.outerHTML],{type:'text/html;charset=utf-8'});
  const link=document.createElement('a');
  link.href=URL.createObjectURL(blob);
- link.download='typeprint.html';
+ link.download='cat-mail.html';
  link.click();
  setTimeout(()=>URL.revokeObjectURL(link.href),60000);
 }
