@@ -22,13 +22,50 @@ function editor(){
   style.textContent=style.textContent.replace('jersey.woff2',data)+'\n/* '+license+' */';
  });
  const status=text=>$('status').textContent=text;
+ // Keep the crop center in original video coordinates across quarter turns.
+ let zoom=1,cx=.5,cy=.5,drag=null;
+ function resetCrop(){
+  zoom=1;cx=cy=.5;drag=null;
+  $('zoom').value=100;
+ }
+ function refreshCrop(){
+  const inset=.5/zoom;
+  cx=Math.min(1-inset,Math.max(inset,cx));
+  cy=Math.min(1-inset,Math.max(inset,cy));
+  const label=zoom.toFixed(2)+'×';
+  $('factor').textContent=label;
+  $('zoom').setAttribute('aria-valuetext',label);
+  $('sample').classList.toggle('movable',zoom>1);
+  const still=readFrame();
+  repaint=()=>draw(0,still,small.width,small.height,preview);
+  repaint();
+ }
+ $('zoom').oninput=()=>{zoom=Number($('zoom').value)/100;refreshCrop()};
+ $('resetZoom').onclick=()=>{resetCrop();refreshCrop()};
+ const sample=$('sample');
+ sample.onpointerdown=e=>{
+  if(busy||zoom===1||!e.isPrimary)return;
+  sample.setPointerCapture(e.pointerId);
+  drag={x:e.clientX,y:e.clientY,cx,cy};
+ };
+ sample.onpointermove=e=>{
+  if(!drag||busy||!e.isPrimary)return;
+  const scale=Math.min(sample.clientWidth/small.width,sample.clientHeight/(2*small.height));
+  const dx=(e.clientX-drag.x)/(scale*small.width*zoom);
+  const dy=(e.clientY-drag.y)/(scale*2*small.height*zoom);
+  cx=drag.cx-[dx,dy,-dx,-dy][turns];
+  cy=drag.cy-[dy,-dx,-dy,dx][turns];
+  refreshCrop();
+ };
+ sample.onlostpointercapture=()=>{drag=null};
  function readFrame(){
   const w=small.width,h=small.height;
   scan.imageSmoothingQuality="high";
   scan.setTransform(1,0,0,1,w/2,h/2);
   scan.rotate(turns*Math.PI/2);
   const a=turns%2?h:w,b=turns%2?w:h;
-  scan.drawImage(video,-a/2,-b/2,a,b);
+  const sw=video.videoWidth/zoom,sh=video.videoHeight/zoom;
+  scan.drawImage(video,cx*video.videoWidth-sw/2,cy*video.videoHeight-sh/2,sw,sh,-a/2,-b/2,a,b);
   const pixels=scan.getImageData(0,0,w,h).data;
   const levels=new Uint8Array(w*h);
   for(let i=0;i<levels.length;i++){
@@ -43,9 +80,7 @@ function editor(){
   small.height=Math.max(1,Math.round(96/Math.max(1,ratio)));
   $('sample').width=small.width*10;
   $('sample').height=small.height*20;
-  const still=readFrame();
-  repaint=()=>draw(0,still,small.width,small.height,preview);
-  repaint();
+  refreshCrop();
   $('fields').hidden=false;
   $('proof').hidden=false;
 
@@ -66,7 +101,7 @@ function editor(){
   $('proof').hidden=true;
 
   status('Reading clip…');
-  turns=0;
+  turns=0;resetCrop();
   if(url)URL.revokeObjectURL(url);
   url=URL.createObjectURL(file);
   video.onerror=()=>{if(!busy)status('This clip could not be read. Try an H.264 MP4.')};
@@ -96,7 +131,7 @@ function editor(){
  $('generate').onclick=async()=>{
   if(busy){cancel=true;return}
   busy=true;cancel=false;
-  const fields=['file','greeting','before','after','sender','rotate'];
+  const fields=['file','greeting','before','after','sender','rotate','zoom','resetZoom'];
   fields.forEach(id=>$(id).disabled=true);
   $('generate').textContent='Cancel';
   const cols=small.width, rows=small.height, fps=20;

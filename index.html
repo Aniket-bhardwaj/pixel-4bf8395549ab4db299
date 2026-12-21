@@ -72,7 +72,16 @@ input[type=text],textarea{display:block;width:100%;font:16px/1.3 'Trebuchet MS',
 .primary{margin:23px auto 9px}
 #sample{max-height:52vh;background:#1c1224}
 .preview .cat{width:clamp(100px,14vw,192px);margin:0 auto}
-.tools{margin-top:16px}
+.tools{margin-top:10px}
+.zoomRow{display:flex;gap:10px;align-items:center;margin-top:10px;font:bold 15px 'Trebuchet MS',sans-serif}
+#zoom{flex:1;min-width:0;accent-color:var(--rose);height:32px;margin:0;cursor:pointer}
+#factor{min-width:5ch;font:16px Consolas,monospace}
+#resetZoom{text-decoration:underline;font-size:14px}
+#resetZoom:disabled{opacity:.5;cursor:default}
+#sample.movable{cursor:grab;touch-action:none}
+#sample.movable:active{cursor:grabbing}
+#panTip{display:block;margin-top:2px}
+.preview{min-width:0}
 .inks{justify-content:start}
 .inks button{background:var(--color);width:22px;height:22px;border-radius:50%;border:1px solid #553555}
 .inks [aria-pressed=true]{outline:2px solid #382743;outline-offset:2px}
@@ -142,6 +151,8 @@ input[type=text],textarea{display:block;width:100%;font:16px/1.3 'Trebuchet MS',
 <canvas width="64" height="48" class="cat"></canvas>
 <div id="proof" hidden>
 <canvas id="sample" aria-label="ASCII preview"></canvas>
+<div class="zoomRow"><label for="zoom">Zoom</label><input id="zoom" type="range" min="100" max="300" step="1" value="100" aria-describedby="panTip"><output id="factor" for="zoom">1.00×</output><button id="resetZoom">Reset</button></div>
+<small id="panTip">Zoom in, then drag the preview to frame your shot.</small>
 <div class="tools"><button hidden id="rotate">↻ Rotate</button><div id="palette"></div></div>
 </div>
 </div>
@@ -473,7 +484,7 @@ function playNote({before,after,cols=192,rows=54,greeting,color=0,fps=20,recipie
  cover();
 }
 </script>
-<script id="maker" src="maker.js?v=sender1"></script>
+<script id="maker" src="maker.js?v=zoom1"></script>
 <script>
 openNote().catch(err=>{
  console.error(err);
