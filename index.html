@@ -53,7 +53,10 @@ h2{font-size:clamp(40px,5vw,72px);color:#8d3955;overflow-wrap:anywhere}
 #foot,.row,.tools,nav,.inks{display:flex;align-items:center;justify-content:space-between;gap:13px;flex-wrap:wrap}
 #shell{width:100%;padding-top:28px}
 nav{margin:12px auto 0;justify-content:center;color:#fff6de;text-shadow:0 2px #261438,0 0 5px #261438,0 0 10px #261438;font:23px Jersey,monospace;gap:28px}
-nav a:hover,nav button:hover{text-decoration:underline}
+nav:not(:empty){margin:34px auto 12px}
+nav .btn{font-size:clamp(25px,4vw,30px);text-shadow:none;padding:12px 22px 14px;min-height:52px}
+nav:has(#export[hidden]) #make::after{content:"";width:10px;height:10px;border:solid currentColor;border-width:4px 4px 0 0;transform:rotate(45deg);margin-right:4px}
+nav button:hover{text-decoration:underline}
 #problem{color:#fff6e0;font:32px Jersey,monospace;padding:24px;text-align:center}
 #editor{display:grid;grid-template-columns:1fr 1.25fr;gap:4%;align-items:center}
 #editor h2{margin:0 0 12px}
@@ -119,7 +122,7 @@ input[type=text],textarea{display:block;width:100%;font:16px/1.3 'Trebuchet MS',
 <p id="outro"></p>
 <div id="foot"><span id="signature"></span><span id="hint">Drag to move · Tap to pause</span></div>
 </article>
-<nav><a id="make" href="./">Send your own letter ↗</a><button hidden id="export">Save HTML ↓</button></nav>
+<nav><a id="make" class="btn" href="./">Send your own letter</a><button hidden id="export">Save HTML ↓</button></nav>
 </div>
 <section id="editor" hidden>
 <div>
